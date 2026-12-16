@@ -134,6 +134,90 @@
   window.addEventListener("resize", onScroll);
   onScroll();
 
+  /* ---- hero name: scale to the width of its longest line, whatever the face does ---- */
+  var heroName = document.querySelector(".hero__name");
+  function fitName() {
+    if (!heroName) return;
+    var lines = Array.prototype.slice.call(heroName.querySelectorAll(".ln > span"));
+    if (!lines.length) return;
+    var avail = heroName.clientWidth;
+    if (!avail) return;
+    heroName.style.fontSize = "120px";
+    var widest = 0;
+    lines.forEach(function (s) { widest = Math.max(widest, s.offsetWidth); });
+    if (!widest) { heroName.style.fontSize = ""; return; }
+    heroName.style.fontSize = Math.max(44, Math.min(300, (avail / widest) * 120 * 0.99)) + "px";
+  }
+  fitName();
+  window.addEventListener("resize", fitName);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+  window.setTimeout(fitName, 600);
+  window.setTimeout(fitName, 1800);
+
+  /* ---- folded 3D gallery: each frame turns away from the middle of the stage ---- */
+  Array.prototype.slice.call(document.querySelectorAll("[data-gal]")).forEach(function (root) {
+    var stage = root.querySelector(".gal__stage");
+    var items = stage ? Array.prototype.slice.call(stage.children) : [];
+    var prev = root.querySelector("[data-prev]");
+    var next = root.querySelector("[data-next]");
+    var count = root.querySelector("[data-count]");
+    if (!items.length) return;
+
+    var flat = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var frame = null;
+
+    function centreOf(el) { return el.offsetLeft + el.offsetWidth / 2; }
+
+    function render() {
+      frame = null;
+      var mid = stage.scrollLeft + stage.clientWidth / 2;
+      var span = stage.clientWidth * 0.62 || 1;
+      var best = 0, bestD = Infinity;
+      items.forEach(function (el, i) {
+        var d = (centreOf(el) - mid) / span;
+        var ad = Math.abs(d);
+        if (ad < bestD) { bestD = ad; best = i; }
+        if (flat) return;
+        var clamped = Math.max(-1.6, Math.min(1.6, d));
+        el.style.transform =
+          "rotateY(" + (-clamped * 46) + "deg) translateZ(" + (-Math.abs(clamped) * 110) +
+          "px) scale(" + (1 - Math.min(0.18, Math.abs(clamped) * 0.12)) + ")";
+        el.style.opacity = String(1 - Math.min(0.45, Math.abs(clamped) * 0.3));
+      });
+      if (count) {
+        count.innerHTML = '<span class="accent">' + ("0" + (best + 1)).slice(-2) +
+          "</span> / " + ("0" + items.length).slice(-2);
+      }
+      if (prev) prev.disabled = stage.scrollLeft <= 2;
+      if (next) next.disabled = stage.scrollLeft + stage.clientWidth >= stage.scrollWidth - 2;
+    }
+
+    function schedule() { if (!frame) frame = window.requestAnimationFrame(render); }
+
+    function go(dir) {
+      var mid = stage.scrollLeft + stage.clientWidth / 2;
+      var best = 0, bestD = Infinity;
+      items.forEach(function (el, i) {
+        var d = Math.abs(centreOf(el) - mid);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      var i = Math.min(items.length - 1, Math.max(0, best + dir));
+      var el = items[i];
+      stage.scrollTo({ left: centreOf(el) - stage.clientWidth / 2, behavior: "smooth" });
+    }
+
+    if (prev) prev.addEventListener("click", function () { go(-1); });
+    if (next) next.addEventListener("click", function () { go(1); });
+    stage.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    stage.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    });
+    render();
+    window.setTimeout(render, 400);
+  });
+
   /* ---- image frames: reveal the picture once the file actually loads ---- */
   Array.prototype.slice.call(document.querySelectorAll(".shot")).forEach(function (fig) {
     var im = fig.querySelector("img");
