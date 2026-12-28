@@ -103,6 +103,17 @@
     });
   }
 
+  /* ---- header turns solid once the opening photograph is past ---- */
+  var hero = document.getElementById("top");
+  function headState() {
+    if (!head || !hero) return;
+    var past = window.scrollY > hero.offsetHeight - 70;
+    head.classList.toggle("is-over", !past);
+  }
+  window.addEventListener("scroll", headState, { passive: true });
+  window.addEventListener("resize", headState);
+  headState();
+
   /* ---- progress bar + scroll spy ---- */
   var prog = document.getElementById("prog");
   var spies = Array.prototype.slice.call(document.querySelectorAll("[data-spy]"));
