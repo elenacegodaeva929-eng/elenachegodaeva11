@@ -307,6 +307,13 @@ section[id]{scroll-margin-top:58px}
 }
 .statcol__row .stat__n{flex:0 0 auto;min-width:4.6ch;font-size:clamp(28px,3.4vw,46px)}
 .statcol__row .stat__l{margin:0;max-width:30ch}
+.statcol__row{transition:border-color .45s ease}
+.statcol__row .stat__n,.statcol__row .stat__l{
+  transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .45s ease;
+}
+.statcol__row:hover{border-bottom-color:var(--accent-ink)}
+.statcol__row:hover .stat__n{transform:translateX(4px)}
+.statcol__row:hover .stat__l{opacity:.75}
 .split--case{align-items:start}
 .split--rev > div:last-child{min-width:0}
 .stat__n{
@@ -369,6 +376,29 @@ section[id]{scroll-margin-top:58px}
 .rail > *{flex:0 0 46%;aspect-ratio:4/5;scroll-snap-align:start;min-width:0}
 @media (min-width:760px){.rail > *{flex-basis:30%}}
 @media (min-width:1200px){.rail > *{flex-basis:23%}}
+
+/* a strip of clips: wider frames, because they are landscape */
+.rail--video > *{flex:0 0 78%;aspect-ratio:16/9}
+@media (min-width:760px){.rail--video > *{flex-basis:46%}}
+@media (min-width:1200px){.rail--video > *{flex-basis:32%}}
+.vshot{
+  position:relative;margin:0;border-radius:var(--r);overflow:hidden;
+  background:#05070A;border:1px solid var(--line);scroll-snap-align:start;
+}
+.vshot__v{width:100%;height:100%;display:block;object-fit:cover;background:#05070A}
+.vshot__play{
+  position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;
+  background:rgba(8,10,14,.55);border:1px solid rgba(232,229,221,.55);
+  pointer-events:none;transition:opacity .3s ease,transform .3s ease;
+}
+.vshot__play::after{
+  content:"";position:absolute;inset:0;margin:auto;width:0;height:0;
+  border-left:14px solid rgba(232,229,221,.92);
+  border-top:9px solid transparent;border-bottom:9px solid transparent;
+  transform:translateX(2px);
+}
+.vshot:hover .vshot__play{transform:scale(1.08)}
+.vshot.is-playing .vshot__play{opacity:0;transform:scale(.8)}
 
 /* release card: cover, then a strip of previews */
 .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}

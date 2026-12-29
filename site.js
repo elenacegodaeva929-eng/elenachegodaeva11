@@ -302,6 +302,71 @@
     window.setTimeout(start, 1400);
   });
 
+  /* ---- clips: press the frame to play, and only one plays at a time ---- */
+  var vshots = Array.prototype.slice.call(document.querySelectorAll(".vshot"));
+  vshots.forEach(function (fig) {
+    var v = fig.querySelector("video");
+    if (!v) return;
+    fig.addEventListener("click", function (e) {
+      /* once the bar is there, let it handle its own clicks */
+      if (v.hasAttribute("controls") && e.offsetY > fig.clientHeight - 48) return;
+      if (v.paused) v.play(); else v.pause();
+    });
+    v.addEventListener("play", function () {
+      v.setAttribute("controls", "");
+      fig.classList.add("is-playing");
+      vshots.forEach(function (other) {
+        if (other === fig) return;
+        var ov = other.querySelector("video");
+        if (ov && !ov.paused) ov.pause();
+      });
+    });
+    v.addEventListener("pause", function () { fig.classList.remove("is-playing"); });
+    v.addEventListener("ended", function () { fig.classList.remove("is-playing"); });
+  });
+
+  /* ---- figures count up the first time they come into view ---- */
+  (function () {
+    var nums = Array.prototype.slice.call(document.querySelectorAll("[data-num]"));
+    if (!nums.length) return;
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function run(el) {
+      var raw = el.getAttribute("data-num") || "";
+      var m = raw.match(/^([^0-9]*)([0-9][0-9.,]*)(.*)$/);
+      if (!m || still) { el.textContent = raw; return; }
+      var pre = m[1], body = m[2], suf = m[3];
+      var grouped = body.indexOf(",") > -1;
+      var target = parseFloat(body.replace(/,/g, ""));
+      if (!isFinite(target)) { el.textContent = raw; return; }
+
+      function show(v) {
+        var t = Math.round(v).toString();
+        if (grouped) t = t.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        el.textContent = pre + t + suf;
+      }
+      var t0 = null, dur = 1200;
+      function step(now) {
+        if (t0 === null) t0 = now;
+        var k = Math.min(1, (now - t0) / dur);
+        show(target * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) window.requestAnimationFrame(step);
+      }
+      show(0);
+      window.requestAnimationFrame(step);
+    }
+
+    if (!("IntersectionObserver" in window)) { nums.forEach(run); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        run(en.target);
+      });
+    }, { threshold: 0.6 });
+    nums.forEach(function (el) { io.observe(el); });
+  })();
+
   /* ---- image frames: reveal the picture once the file actually loads ---- */
   Array.prototype.slice.call(document.querySelectorAll(".shot")).forEach(function (fig) {
     var im = fig.querySelector("img");
