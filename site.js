@@ -211,11 +211,14 @@
         var ad = Math.abs(d);
         if (ad < bestD) { bestD = ad; best = i; }
         if (flat) return;
+        var narrow = stage.clientWidth < 680;
+        var deg = narrow ? 26 : 46;
+        var depth = narrow ? 56 : 110;
         var clamped = Math.max(-1.6, Math.min(1.6, d));
         el.style.transform =
-          "rotateY(" + (-clamped * 46) + "deg) translateZ(" + (-Math.abs(clamped) * 110) +
+          "rotateY(" + (-clamped * deg) + "deg) translateZ(" + (-Math.abs(clamped) * depth) +
           "px) scale(" + (1 - Math.min(0.18, Math.abs(clamped) * 0.12)) + ")";
-        el.style.opacity = String(1 - Math.min(0.45, Math.abs(clamped) * 0.3));
+        el.style.opacity = String(1 - Math.min(narrow ? 0.3 : 0.45, Math.abs(clamped) * 0.3));
       });
       if (count) {
         count.innerHTML = '<span class="accent">' + ("0" + (best + 1)).slice(-2) +
