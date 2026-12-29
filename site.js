@@ -1,6 +1,28 @@
 (function () {
   "use strict";
 
+  document.documentElement.classList.add("js");
+
+  /* ---- reveal on first view; everything stays visible if this never runs ---- */
+  var reveals = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+  if (reveals.length) {
+    var showAll = function () { reveals.forEach(function (el) { el.classList.add("is-in"); }); };
+    if (!("IntersectionObserver" in window)) { showAll(); }
+    else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e, i) {
+          if (!e.isIntersecting) return;
+          var el = e.target;
+          el.style.transitionDelay = (Math.min(i, 5) * 70) + "ms";
+          el.classList.add("is-in");
+          io.unobserve(el);
+        });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+      reveals.forEach(function (el) { io.observe(el); });
+      window.setTimeout(showAll, 3500);
+    }
+  }
+
   /* ---- mobile nav ---- */
   var head = document.querySelector(".site-head");
   var toggle = document.querySelector(".navtoggle");
