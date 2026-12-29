@@ -226,11 +226,21 @@
     }
 
     /* keep the viewport inside the middle copy, so there is always more to scroll */
+    var settle = null;
     function rebase() {
       if (!loop || !setW || adjusting) return;
       var x = stage.scrollLeft;
-      if (x < setW * 0.5) { adjusting = true; stage.scrollLeft = x + setW; adjusting = false; }
-      else if (x > setW * 1.5) { adjusting = true; stage.scrollLeft = x - setW; adjusting = false; }
+      /* only correct near the ends, and only once the scroll has come to rest,
+         so the jump is never visible mid-swipe */
+      if (x > setW * 0.35 && x < setW * 1.65) return;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(function () {
+        var now = stage.scrollLeft;
+        if (now > setW * 0.35 && now < setW * 1.65) return;
+        adjusting = true;
+        stage.scrollLeft = now < setW ? now + setW : now - setW;
+        adjusting = false;
+      }, 110);
     }
 
     function render() {
@@ -300,6 +310,48 @@
     start();
     window.setTimeout(start, 400);
     window.setTimeout(start, 1400);
+  });
+
+  /* ---- a card's thumbnails swap into its large frame ---- */
+  Array.prototype.slice.call(document.querySelectorAll("[data-shotset]")).forEach(function (set) {
+    var main = set.querySelector(".shotset__main img");
+    var thumbs = Array.prototype.slice.call(set.querySelectorAll(".shotset__t"));
+    if (!main || !thumbs.length) return;
+    thumbs[0].setAttribute("aria-current", "true");
+    thumbs.forEach(function (btn) {
+      var im = btn.querySelector("img");
+      if (!im) return;
+      im.addEventListener("error", function () { im.classList.add("is-missing"); });
+      if (im.complete && im.naturalWidth === 0) im.classList.add("is-missing");
+    });
+    thumbs.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var src = btn.getAttribute("data-src");
+        if (!src) return;
+        main.src = src;
+        main.closest(".shot").classList.add("is-loaded");
+        thumbs.forEach(function (o) { o.removeAttribute("aria-current"); });
+        btn.setAttribute("aria-current", "true");
+      });
+    });
+  });
+
+  /* ---- a poster frame becomes the YouTube player on the first press ---- */
+  Array.prototype.slice.call(document.querySelectorAll("[data-yt]")).forEach(function (box) {
+    var id = box.getAttribute("data-yt");
+    var btn = box.querySelector(".yt__btn");
+    if (!id || !btn) return;
+    btn.addEventListener("click", function () {
+      var frame = document.createElement("iframe");
+      frame.src = "https://www.youtube-nocookie.com/embed/" + id +
+        "?autoplay=1&rel=0&modestbranding=1";
+      frame.title = btn.getAttribute("aria-label") || "Video";
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; " +
+        "gyroscope; picture-in-picture; web-share";
+      frame.allowFullscreen = true;
+      box.innerHTML = "";
+      box.appendChild(frame);
+    });
   });
 
   /* ---- clips: press the frame to play, and only one plays at a time ---- */

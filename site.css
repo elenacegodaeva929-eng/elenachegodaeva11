@@ -570,3 +570,85 @@ section[id]{scroll-margin-top:58px}
   border-top:1px solid rgba(232,229,221,.18);padding-top:18px;
   font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
 }
+
+
+/* ---------------------------------------------------- clips, players, sets */
+
+/* a wider strip for the Signs clips, so they sit level with the text beside them */
+.rail--video > *{flex:0 0 86%;aspect-ratio:16/9}
+@media (min-width:760px){.rail--video > *{flex-basis:56%}}
+@media (min-width:1200px){.rail--video > *{flex-basis:46%}}
+
+/* the Signs case: give the media column more room than the text */
+@media (min-width:980px){
+  .sub2{grid-template-columns:minmax(0,0.78fr) minmax(0,1.5fr)}
+}
+
+/* a YouTube frame that becomes the player when pressed */
+.yt{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#05070A}
+.yt__img{width:100%;height:100%;object-fit:cover;display:block}
+.yt__btn{
+  position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:pointer;
+  display:grid;place-items:center;
+}
+.yt__btn::after{
+  content:"";width:58px;height:58px;border-radius:50%;
+  background:rgba(8,10,14,.6);border:1px solid rgba(232,229,221,.6);
+  box-shadow:0 0 0 0 rgba(232,229,221,.18);
+  transition:transform .3s ease,box-shadow .3s ease;
+}
+.yt__btn::before{
+  content:"";position:absolute;z-index:1;width:0;height:0;
+  border-left:15px solid rgba(232,229,221,.95);
+  border-top:10px solid transparent;border-bottom:10px solid transparent;
+  transform:translateX(3px);
+}
+.yt:hover .yt__btn::after{transform:scale(1.1);box-shadow:0 0 0 10px rgba(232,229,221,.08)}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* one large frame with the rest as thumbnails under it */
+.shotset{display:flex;flex-direction:column;gap:6px}
+.shotset__main{margin:0;aspect-ratio:4/3}
+.shotset__row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.shotset__t{
+  padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:none;
+  aspect-ratio:1/1;cursor:pointer;opacity:.6;
+  transition:opacity .3s ease,border-color .3s ease;
+}
+.shotset__t{position:relative}
+.shotset__t::after{
+  content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;
+  font-size:10px;letter-spacing:.1em;color:var(--ink-soft);
+}
+.shotset__t img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+.shotset__t img.is-missing{display:none}
+.shotset__t:hover,.shotset__t[aria-current="true"]{opacity:1;border-color:var(--accent-ink)}
+
+/* ------------------------------------------------------------- footer ---- */
+.foot__socialrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.foot__social{
+  display:inline-flex;align-items:center;padding:11px 18px;border:1px solid var(--line);
+  border-radius:999px;font-size:14px;font-weight:600;letter-spacing:.01em;color:var(--ink);
+  transition:background .35s ease,color .35s ease,border-color .35s ease;
+}
+.foot__social:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.foot__social::after{display:none}
+.foot__social{text-decoration:none;background-image:none}
+@media (min-width:900px){
+  .foot__socials{align-self:start}
+  .foot__social{font-size:15px;padding:12px 20px}
+}
+
+/* ------------------------------------------- education and awards rows --- */
+.pathrow{position:relative;transition:border-color .45s ease}
+.pathrow::after{
+  content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;
+  background:var(--accent-ink);transform:scaleX(0);transform-origin:left;
+  transition:transform .55s cubic-bezier(.16,1,.3,1);
+}
+.pathrow:hover::after{transform:scaleX(1)}
+.pathrow > *{transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.pathrow:hover > *{transform:translateX(5px)}
+
+/* ELOPE reads quieter than a section lead */
+#elope .sec__aside .lead{font-size:clamp(15px,1.15vw,17px);line-height:1.62;max-width:64ch}
