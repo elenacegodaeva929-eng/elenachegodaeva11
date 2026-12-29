@@ -228,6 +228,10 @@ a{color:inherit}
 .about__col em{font-style:normal;color:var(--accent-ink);font-weight:600}
 .about__split{display:grid;grid-template-columns:1fr;gap:clamp(26px,3.4vw,52px);align-items:start}
 .about__split > div:last-child{margin-top:-2px}
+/* on a wide screen the second column climbs level with the heading */
+@media (min-width:980px){
+  div.pullup.pullup{margin-top:clamp(-128px,-7.4vw,-72px)}
+}
 @media (min-width:900px){.about__split{grid-template-columns:1fr 1fr;gap:clamp(34px,5vw,86px)}}
 
 /* ---------------------------------------------------------- sections */
@@ -243,6 +247,14 @@ section[id]{scroll-margin-top:58px}
   animation:grain .9s steps(5) infinite;will-change:transform;
 }
 .statement::before{opacity:.055}
+
+.sec__headrow{display:grid;grid-template-columns:1fr;gap:clamp(18px,2.4vw,40px);align-items:start}
+@media (min-width:900px){
+  .sec__headrow{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+    gap:clamp(30px,5vw,80px);align-items:start}
+  .sec__aside{padding-top:6px}
+}
+.sec__aside .lead{max-width:60ch;margin:0}
 
 /* label sits directly on top of the title so the two read as one unit */
 .sec__head{
@@ -435,10 +447,7 @@ section[id]{scroll-margin-top:58px}
   display:flex;gap:clamp(8px,1vw,16px);overflow-x:auto;scroll-snap-type:x mandatory;
   scrollbar-width:none;perspective:1400px;padding:clamp(10px,1.6vw,26px) 0;
 }
-/* spacers so the first and last frame can reach the middle of the stage */
-.gal__stage::before,.gal__stage::after{
-  content:"";flex:0 0 max(0px,calc((100% - var(--gal-w)) / 2));
-}
+
 .gal__stage::-webkit-scrollbar{display:none}
 .gal__item{
   scroll-snap-align:center;flex:0 0 var(--gal-w);min-width:0;margin:0;
@@ -446,6 +455,9 @@ section[id]{scroll-margin-top:58px}
   will-change:transform;
 }
 .gal__item .shot{aspect-ratio:4/5}
+.gal--wide{--gal-w:clamp(280px,62vw,680px)}
+.gal--wide .gal__item .shot{aspect-ratio:4/3}
+@media (max-width:720px){.gal--wide{--gal-w:min(86vw,420px)}}
 .gal__bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px}
 @media (max-width:720px){
   .gal{--gal-w:min(80vw,330px)}

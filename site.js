@@ -190,30 +190,63 @@
   /* ---- folded 3D gallery: each frame turns away from the middle of the stage ---- */
   Array.prototype.slice.call(document.querySelectorAll("[data-gal]")).forEach(function (root) {
     var stage = root.querySelector(".gal__stage");
-    var items = stage ? Array.prototype.slice.call(stage.children) : [];
+    var originals = stage ? Array.prototype.slice.call(stage.children) : [];
     var prev = root.querySelector("[data-prev]");
     var next = root.querySelector("[data-next]");
     var count = root.querySelector("[data-count]");
-    if (!items.length) return;
+    if (!originals.length) return;
 
+    var N = originals.length;
     var flat = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var frame = null;
+    /* the loop needs enough frames either side that the edge never shows */
+    var loop = root.hasAttribute("data-loop") && N >= 3;
+    var frame = null, setW = 0, items = originals, adjusting = false;
+
+    if (loop) {
+      var head = document.createDocumentFragment();
+      var tail = document.createDocumentFragment();
+      originals.forEach(function (el) {
+        var a = el.cloneNode(true), b = el.cloneNode(true);
+        a.setAttribute("aria-hidden", "true");
+        b.setAttribute("aria-hidden", "true");
+        head.appendChild(a);
+        tail.appendChild(b);
+      });
+      stage.insertBefore(head, stage.firstChild);
+      stage.appendChild(tail);
+      items = Array.prototype.slice.call(stage.children);
+    }
 
     function centreOf(el) { return el.offsetLeft + el.offsetWidth / 2; }
+    function centreAt(el) { return centreOf(el) - stage.clientWidth / 2; }
+
+    function measure() {
+      if (!loop) return;
+      setW = items[N].offsetLeft - items[0].offsetLeft;
+    }
+
+    /* keep the viewport inside the middle copy, so there is always more to scroll */
+    function rebase() {
+      if (!loop || !setW || adjusting) return;
+      var x = stage.scrollLeft;
+      if (x < setW * 0.5) { adjusting = true; stage.scrollLeft = x + setW; adjusting = false; }
+      else if (x > setW * 1.5) { adjusting = true; stage.scrollLeft = x - setW; adjusting = false; }
+    }
 
     function render() {
       frame = null;
+      rebase();
       var mid = stage.scrollLeft + stage.clientWidth / 2;
       var span = stage.clientWidth * 0.62 || 1;
+      var narrow = stage.clientWidth < 680;
+      var deg = narrow ? 26 : 46;
+      var depth = narrow ? 56 : 110;
       var best = 0, bestD = Infinity;
       items.forEach(function (el, i) {
         var d = (centreOf(el) - mid) / span;
         var ad = Math.abs(d);
         if (ad < bestD) { bestD = ad; best = i; }
         if (flat) return;
-        var narrow = stage.clientWidth < 680;
-        var deg = narrow ? 26 : 46;
-        var depth = narrow ? 56 : 110;
         var clamped = Math.max(-1.6, Math.min(1.6, d));
         el.style.transform =
           "rotateY(" + (-clamped * deg) + "deg) translateZ(" + (-Math.abs(clamped) * depth) +
@@ -221,37 +254,52 @@
         el.style.opacity = String(1 - Math.min(narrow ? 0.3 : 0.45, Math.abs(clamped) * 0.3));
       });
       if (count) {
-        count.innerHTML = '<span class="accent">' + ("0" + (best + 1)).slice(-2) +
-          "</span> / " + ("0" + items.length).slice(-2);
+        var shown = loop ? ((best - N) % N + N) % N : best;
+        count.innerHTML = '<span class="accent">' + ("0" + (shown + 1)).slice(-2) +
+          "</span> / " + ("0" + N).slice(-2);
       }
-      if (prev) prev.disabled = stage.scrollLeft <= 2;
-      if (next) next.disabled = stage.scrollLeft + stage.clientWidth >= stage.scrollWidth - 2;
+      if (!loop) {
+        if (prev) prev.disabled = stage.scrollLeft <= 2;
+        if (next) next.disabled = stage.scrollLeft + stage.clientWidth >= stage.scrollWidth - 2;
+      }
     }
 
     function schedule() { if (!frame) frame = window.requestAnimationFrame(render); }
 
-    function go(dir) {
+    function nearest() {
       var mid = stage.scrollLeft + stage.clientWidth / 2;
       var best = 0, bestD = Infinity;
       items.forEach(function (el, i) {
         var d = Math.abs(centreOf(el) - mid);
         if (d < bestD) { bestD = d; best = i; }
       });
-      var i = Math.min(items.length - 1, Math.max(0, best + dir));
-      var el = items[i];
-      stage.scrollTo({ left: centreOf(el) - stage.clientWidth / 2, behavior: "smooth" });
+      return best;
+    }
+
+    function go(dir) {
+      var i = nearest() + dir;
+      if (loop) i = Math.min(items.length - 1, Math.max(0, i));
+      else i = Math.min(items.length - 1, Math.max(0, i));
+      stage.scrollTo({ left: centreAt(items[i]), behavior: "smooth" });
+    }
+
+    function start() {
+      measure();
+      if (loop) stage.scrollLeft = centreAt(items[N]);
+      render();
     }
 
     if (prev) prev.addEventListener("click", function () { go(-1); });
     if (next) next.addEventListener("click", function () { go(1); });
     stage.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", function () { start(); });
     stage.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
     });
-    render();
-    window.setTimeout(render, 400);
+    start();
+    window.setTimeout(start, 400);
+    window.setTimeout(start, 1400);
   });
 
   /* ---- image frames: reveal the picture once the file actually loads ---- */
