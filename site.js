@@ -382,10 +382,12 @@
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-yt");
         var title = btn.getAttribute("data-yt-title") || "Video";
-        open('<div class="lb__frame"><iframe src="https://www.youtube-nocookie.com/embed/' + id +
-             '?autoplay=1&rel=0&modestbranding=1" title="' + title + '" allow="accelerometer; ' +
-             'autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-             'allowfullscreen></iframe></div>', title, btn);
+        open('<div class="lb__frame"><iframe src="https://www.youtube.com/embed/' + id +
+             '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + title +
+             '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; ' +
+             'picture-in-picture; web-share" allowfullscreen></iframe></div>' +
+             '<a class="lb__fallback" href="https://youtu.be/' + id + '" target="_blank" ' +
+             'rel="noopener noreferrer">Open on YouTube &#8599;</a>', title, btn);
       });
     });
 
