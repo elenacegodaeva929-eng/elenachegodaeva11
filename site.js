@@ -394,6 +394,9 @@
     /* a screenshot opens full size */
     Array.prototype.slice.call(document.querySelectorAll("[data-zoom]")).forEach(function (btn) {
       btn.addEventListener("click", function () {
+        /* an empty slot has nothing to open */
+        var fig = btn.querySelector(".shot");
+        if (fig && !fig.classList.contains("is-loaded")) return;
         var src = btn.getAttribute("data-zoom");
         open('<img src="' + src + '" alt="">', btn.getAttribute("aria-label") || "", btn);
       });
