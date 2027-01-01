@@ -443,9 +443,16 @@
       /* a year is a label, not a quantity: counting it up from zero reads as a bug */
       if (!grouped && !pre && !suf && /^(19|20)\d\d$/.test(body)) { el.textContent = raw; return; }
 
+      /* keep the decimals the figure was written with: rounding turned 2.5M into 3M */
+      var dec = (body.split(".")[1] || "").length;
+
       function show(v) {
-        var t = Math.round(v).toString();
-        if (grouped) t = t.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        var t = dec ? v.toFixed(dec) : Math.round(v).toString();
+        if (grouped) {
+          var parts = t.split(".");
+          parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+          t = parts.join(".");
+        }
         el.textContent = pre + t + suf;
       }
       var t0 = null, dur = 1200;
@@ -485,4 +492,26 @@
     tt.setAttribute("data-doubled", "true");
     tt.innerHTML = tt.innerHTML + tt.innerHTML;
   }
+})();
+
+/* ---- back to the top: shows once the opener is well out of sight ---- */
+(function () {
+  var btn = document.querySelector(".totop");
+  if (!btn) return;
+  var on = false;
+  function sync() {
+    var want = window.pageYOffset > window.innerHeight * 1.2;
+    if (want !== on) { on = want; btn.classList.toggle("is-on", on); }
+  }
+  var tick = false;
+  window.addEventListener("scroll", function () {
+    if (tick) return;
+    tick = true;
+    requestAnimationFrame(function () { tick = false; sync(); });
+  }, { passive: true });
+  btn.addEventListener("click", function () {
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+  sync();
 })();
