@@ -515,3 +515,30 @@
   });
   sync();
 })();
+
+/* ---- images inside a sideways strip ----
+   Lazy loading measures against the viewport, so a frame scrolled off to the
+   side of a carousel is never fetched and keeps showing its filename. Once the
+   strip itself comes into view, load everything in it. */
+(function () {
+  var strips = document.querySelectorAll(".track, .rail, .gal, .carousel, .thumbs");
+  if (!strips.length) return;
+  function wake(strip) {
+    strip.querySelectorAll('img[loading="lazy"]').forEach(function (im) {
+      im.loading = "eager";
+      if (!im.complete && im.dataset.src) im.src = im.dataset.src;
+    });
+  }
+  if (!("IntersectionObserver" in window)) {
+    strips.forEach(wake);
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      wake(en.target);
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: "300px 0px" });
+  strips.forEach(function (s) { io.observe(s); });
+})();

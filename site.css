@@ -775,3 +775,16 @@ html.lb-open,body.lb-open{overflow:hidden}
 .totop:active{transform:translateY(1px)}
 @media (min-width:760px){.totop{display:none}}
 @media (prefers-reduced-motion:reduce){.totop{transition:opacity .2s ease,visibility .2s}}
+
+/* the Follow pills had a third grid column sitting empty beside them */
+@media (min-width:860px){
+  .foot__socials{grid-column:2 / -1}
+  .foot__socialrow{gap:12px}
+}
+
+/* research cards are narrow: the kicker goes under the title instead of beside it */
+#research .card--stack .h3{font-size:clamp(17px,1.5vw,21px);line-height:1.22}
+#research .card--stack .card__meta{gap:6px}
+
+/* the lookbook needs air under the opening paragraph */
+#elope .lead + .stack-lg{margin-top:clamp(44px,5.2vw,86px)}
