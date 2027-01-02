@@ -792,3 +792,8 @@ html.lb-open,body.lb-open{overflow:hidden}
 
 /* the lookbook needs air under the opening paragraph */
 #elope .lead + .stack-lg{margin-top:clamp(44px,5.2vw,86px)}
+
+/* on a phone the Listen label sat right on top of its grid of platforms */
+@media (max-width:759px){
+  .foot__label + .lgrid{margin-top:18px}
+}

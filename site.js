@@ -227,19 +227,30 @@
 
     /* keep the viewport inside the middle copy, so there is always more to scroll */
     var settle = null;
+    function shift() {
+      var now = stage.scrollLeft;
+      adjusting = true;
+      stage.scrollLeft = now < setW ? now + setW : now - setW;
+      adjusting = false;
+    }
     function rebase() {
-      if (!loop || !setW || adjusting) return;
+      if (!loop || adjusting) return;
+      if (!setW) measure();          /* measured before the pictures loaded */
+      if (!setW) return;
       var x = stage.scrollLeft;
-      /* only correct near the ends, and only once the scroll has come to rest,
-         so the jump is never visible mid-swipe */
-      if (x > setW * 0.35 && x < setW * 1.65) return;
+      if (x > setW * 0.35 && x < setW * 1.65) {
+        window.clearTimeout(settle);
+        return;
+      }
+      /* the hard end of the track is in sight: jump now, even mid-swipe, or the
+         strip runs out of room and stops dead under the finger */
+      if (x < setW * 0.08 || x > setW * 1.92) { shift(); return; }
+      /* otherwise wait for the scroll to rest, so the jump goes unnoticed */
       window.clearTimeout(settle);
       settle = window.setTimeout(function () {
         var now = stage.scrollLeft;
         if (now > setW * 0.35 && now < setW * 1.65) return;
-        adjusting = true;
-        stage.scrollLeft = now < setW ? now + setW : now - setW;
-        adjusting = false;
+        shift();
       }, 110);
     }
 
@@ -307,9 +318,17 @@
       if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
     });
+    /* re-measure once the pictures have sized themselves, but never yank the strip
+       back to the first frame if the reader has already started swiping */
+    var touched = false;
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach(function (ev) {
+      stage.addEventListener(ev, function () { touched = true; }, { passive: true });
+    });
+    if ("onscrollend" in window) stage.addEventListener("scrollend", rebase);
+    function refresh() { if (touched) { measure(); render(); } else { start(); } }
     start();
-    window.setTimeout(start, 400);
-    window.setTimeout(start, 1400);
+    window.setTimeout(refresh, 400);
+    window.setTimeout(refresh, 1400);
   });
 
   /* ---- a card's thumbnails swap into its large frame ---- */
