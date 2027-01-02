@@ -317,6 +317,16 @@
     var main = set.querySelector(".shotset__main img");
     var thumbs = Array.prototype.slice.call(set.querySelectorAll(".shotset__t"));
     if (!main || !thumbs.length) return;
+
+    /* the big frame is landscape: centring a portrait photo in it cuts off heads,
+       so sit those a little higher */
+    function frame() {
+      if (!main.naturalWidth) return;
+      main.style.objectPosition =
+        main.naturalHeight > main.naturalWidth * 1.05 ? "center 22%" : "";
+    }
+    main.addEventListener("load", frame);
+    frame();
     /* the opening frame is last in the strip, so do not assume it is thumbs[0] */
     if (!set.querySelector('.shotset__t[aria-current="true"]')) {
       thumbs[0].setAttribute("aria-current", "true");
@@ -333,6 +343,7 @@
         if (!src) return;
         main.src = src;
         main.closest(".shot").classList.add("is-loaded");
+        frame();
         thumbs.forEach(function (o) { o.removeAttribute("aria-current"); });
         btn.setAttribute("aria-current", "true");
       });
