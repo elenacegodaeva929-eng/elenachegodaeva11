@@ -805,3 +805,10 @@ html.lb-open,body.lb-open{overflow:hidden}
 /* a portrait photo shown whole in the landscape frame, on its own quiet ground */
 .shotset__main.shot--whole{background:rgba(20,19,15,.06)}
 .inv .shotset__main.shot--whole{background:rgba(232,229,221,.06)}
+
+/* on a phone the figures end in a rule, so the first group's own rule made two
+   lines with a gap between them */
+@media (max-width:859px){
+  .casegroups{margin-top:clamp(30px,6vw,44px)}
+  .casegroups > .sub2--rule:first-child{border-top:0;padding-top:0}
+}
