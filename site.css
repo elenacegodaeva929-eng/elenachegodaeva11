@@ -620,7 +620,11 @@ section[id]{scroll-margin-top:58px}
 /* one large frame with the rest as thumbnails under it */
 .shotset{display:flex;flex-direction:column;gap:6px}
 .shotset__main{margin:0;aspect-ratio:4/3}
-.shotset__row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+/* one scrolling strip, four frames at a time, so the card stays short */
+.shotset__row{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.shotset__row::-webkit-scrollbar{display:none}
+.shotset__row > *{flex:0 0 calc((100% - 18px) / 4);scroll-snap-align:start}
 .shotset__t{
   padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:none;
   aspect-ratio:1/1;cursor:pointer;opacity:.6;

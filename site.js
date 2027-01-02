@@ -317,7 +317,10 @@
     var main = set.querySelector(".shotset__main img");
     var thumbs = Array.prototype.slice.call(set.querySelectorAll(".shotset__t"));
     if (!main || !thumbs.length) return;
-    thumbs[0].setAttribute("aria-current", "true");
+    /* the opening frame is last in the strip, so do not assume it is thumbs[0] */
+    if (!set.querySelector('.shotset__t[aria-current="true"]')) {
+      thumbs[0].setAttribute("aria-current", "true");
+    }
     thumbs.forEach(function (btn) {
       var im = btn.querySelector("img");
       if (!im) return;
