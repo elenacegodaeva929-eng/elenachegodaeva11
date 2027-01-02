@@ -337,12 +337,14 @@
     var thumbs = Array.prototype.slice.call(set.querySelectorAll(".shotset__t"));
     if (!main || !thumbs.length) return;
 
-    /* the big frame is landscape: centring a portrait photo in it cuts off heads,
-       so sit those a little higher */
+    /* the big frame is landscape. Cropping a portrait photo into it cuts the picture
+       in half whichever edge you favour, so show those whole and centred instead. */
     function frame() {
       if (!main.naturalWidth) return;
-      main.style.objectPosition =
-        main.naturalHeight > main.naturalWidth * 1.05 ? "center 22%" : "";
+      var tall = main.naturalHeight > main.naturalWidth * 1.05;
+      main.style.objectFit = tall ? "contain" : "";
+      main.style.objectPosition = "";
+      main.closest(".shot").classList.toggle("shot--whole", tall);
     }
     main.addEventListener("load", frame);
     frame();

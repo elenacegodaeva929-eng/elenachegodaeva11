@@ -421,7 +421,8 @@ section[id]{scroll-margin-top:58px}
 .card--stack .card__meta .eyebrow{order:2}
 
 .sub__head{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:clamp(14px,1.8vw,22px)}
-@media (min-width:860px){.sub__head{grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}}
+/* heading and kicker stack, so the kicker reads as part of the heading */
+.sub__head{gap:6px}
 .sub__head .body-copy{font-size:14.5px;max-width:72ch}
 
 /* ---------------------------------------------------------- picture frames */
@@ -797,3 +798,10 @@ html.lb-open,body.lb-open{overflow:hidden}
 @media (max-width:759px){
   .foot__label + .lgrid{margin-top:18px}
 }
+
+/* three links sit as three, not as three quarters of a row of four */
+@media (min-width:760px){.lgrid--3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* a portrait photo shown whole in the landscape frame, on its own quiet ground */
+.shotset__main.shot--whole{background:rgba(20,19,15,.06)}
+.inv .shotset__main.shot--whole{background:rgba(232,229,221,.06)}
